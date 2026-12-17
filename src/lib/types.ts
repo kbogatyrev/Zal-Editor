@@ -17,15 +17,73 @@ export interface ILexeme {
     sourceForm: string;
     homonyms: string[];
     headwordComment: string;
+    headwordVariant: string;
+    headwordVariantComment: string;
+    lexComment: string;
     mainSymbol: string;
+    inflectionSymbol: string;
     partOfSpeech: string;
     isTransitive: boolean;
 //    spryazhSm
     spryazhSmRef: string
     section: number;
-    inflections: object[];
+    inflections: IInflection[];
     contexts: string;
+    isPluralOf: boolean;
+    pluralOf: string;
+    restrictedContexts: string;
     isTwoGenderNumeral: boolean | undefined;
+    lexTrailingComment: string;
+}
+
+export interface IInflectionDTO {
+    inflectionId: number;
+    inflectionType: string;
+    accentType1: string;
+    accentType2: string;
+    aspectPair: string;
+    altAspectPair: string;
+    commonDeviations: string[];
+    fleetingVowel: boolean | undefined;
+}
+
+export interface ILexemeDTO {
+    lexemeId: number;
+    sourceForm: string;
+    headwordComment: string;
+    headwordVariant: string;
+    headwordVariantComment: string;
+    lexComment: string;
+    lexTrailingComment: string;
+    mainSymbol: string;
+    inflectionSymbol: string;
+    isPluralOf: boolean;
+    pluralOf: string;
+    partOfSpeech: string;
+    isTransitive: boolean;
+    section: number;
+    restrictedContexts: string;
+    contexts: string;
+    spryazhSmRef: string;
+    homonyms?: Record<string, string>;     // object, flattened with Object.values()
+    inflections?: IInflectionDTO[];
+}
+
+export interface IWordFormDTO {
+    wordForm: string;
+    subParadigm: string;
+    case?: string;
+    number?: string;
+    gender?: string;
+    animacy?: string;
+    gramHash?: string;
+    status?: string;            // 'Assumed' | ...
+    isIrregular?: boolean;
+    isDifficult?: boolean;
+}
+
+export interface IFormsResponseDTO {
+    wordForms: IWordFormDTO[];
 }
 
 export interface INounTableEntry
@@ -87,10 +145,10 @@ export interface ILastNameTable {
 
 export interface IAdjLongTableEntry
 {
-    gender: string;
-    number: string;
     case: string;
-    animacy: string;
+    gender?: string;
+    number?: string;
+    animacy?: string;
     form: string;
     gramHash: string;
     isIrregular: string;
@@ -104,9 +162,10 @@ export interface IAdjLongTable {
 
 export interface IAdjShortTableEntry
 {
-    gender: string;
-    number: string;
+    gender?: string;
+    number?: string;
     form: string;
+    gramHash: string;
     isIrregular: string;
     isDifficult: boolean;
     isAssumed: boolean;
@@ -133,6 +192,7 @@ export interface IPresentTenseTableEntry
     number: string;
     person: string;
     form: string;
+    gramHash: string;
     isIrregular: string;
     isDifficult: boolean;
     isAssumed: boolean;
@@ -144,9 +204,10 @@ export interface IPresentTenseTable {
 
 export interface IPastTenseTableEntry
 {
-    number: string;
-    gender: string;
+    number?: string;
+    gender?: string;
     form: string;
+    gramHash: string;
     isIrregular: string;
     isDifficult: boolean;
     isAssumed: boolean;

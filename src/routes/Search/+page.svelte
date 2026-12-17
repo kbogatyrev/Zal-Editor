@@ -1,12 +1,14 @@
 <script lang="ts">
 
-    import { fetchLexemes, fetchForms } from '$lib/api/config.ts';
+
+    import { fetchLexemes, fetchForms } from '$lib/api/config';
+    import type { ILexemeDTO, IFormsResponseDTO } from '$lib/types';
     import { slide } from 'svelte/transition';
     import { searchRequest } from '$lib/stores.svelte';
-    import { animacyToHash, caseToDisplay, numberToDisplay, genderToHash, genderToHash2, lastNameGenderToDisplay, displayToHash } from "$lib/constants.ts";
-    import { subParadigmToHash } from "$lib/constants.ts";
-    import { presentTenseToPerson } from "$lib/constants.ts";
-    import { triangle, largeAsterisk } from "$lib/constants.ts";
+    import { animacyToHash, caseToDisplay, numberToDisplay, genderToHash, genderToHash2, lastNameGenderToDisplay, displayToHash } from "$lib/constants";
+    import { subParadigmToHash } from "$lib/constants";
+    import { presentTenseToPerson } from "$lib/constants";
+    import { triangle, largeAsterisk } from "$lib/constants";
 
     import Modal from './Modal.svelte';
 
@@ -19,7 +21,8 @@
         IAdjShortTable, IAdjShortTableEntry,
         IComparativesEntry, IComparatives,
         IPresentTenseTableEntry, IPresentTenseTable,
-        ILexeme, IInflection, IBaseParticiplesTable
+        ILexeme, IInflection, IBaseParticiplesTable,
+        ILastNameTable, IPastTenseTable, IImperativeTable
     } from "$lib/types";
 
     function preventDefault(fn: Function) {
@@ -34,8 +37,8 @@
     let modalTitle = $state('');
     let modalText = $state('');
     let inputValue: string = $state('');
-    let lexemeDescr: object[];
-    let lexemes = $state([]);
+    let lexemeDescr: ILexemeDTO[] = [];
+    let lexemes = $state<ILexeme[]>([]);
     let nounTable: INounTable = $state({});
     let twoGenderNumTable: ITwoGenderNumTable = $state({});
     let numTable: INumTable = $state({});
@@ -305,7 +308,7 @@
 //        console.log (nounTable);
     }
 
-    const getNounFormClass = (item: INounTableEntry) => {
+    const getNounFormClass = (item: { form: string; isDifficult: boolean }) =>  {
         if (!item.form) return "col-form col-missing-form";
         if (item.isDifficult) return "col-difficult-form";
         return "col-form";
@@ -805,12 +808,14 @@
     };
 
     const getComparativeClass = (item: IComparativesEntry | undefined) => {
+        if (!item) return;
         if (!item.form) return "col-form col-missing-form";
         if (!item || item.isDifficult) return "col-difficult-form";
         return "comparative-form";
     };
 
-    const getPresentTenseClass = (item: IPresentTenseTableEntry | undefined) => {
+    const getPresentTenseClass = (item: { form: string, isDifficult: boolean } | undefined) => {
+        if (!item) return;
         if (!item.form) return "col-form col-missing-form";
         if (!item || item.isDifficult) return "col-difficult-form";
         return "col-form";
@@ -927,24 +932,24 @@
                 contexts: lexemeData['contexts'],
                 spryazhSmRef: lexemeData['spryazhSmRef'],
                 inflections: [],
-                twoGenderNumeral: undefined
+                isTwoGenderNumeral: undefined
             };
 
-            if ('homonyms' in lexemeData) {
-                lexeme.homonyms = Object.values(lexemeData['homonyms']);
+            if (lexemeData.homonyms) {
+                lexeme.homonyms = Object.values(lexemeData.homonyms);
             }
 
-            if ('inflections' in lexemeData) {
-                let inflectionsData = lexemeData['inflections'];
+            if (lexemeData.inflections) {
+                let inflectionsData = lexemeData.inflections;
                 for (let j: number = 0; j < inflectionsData.length; j++) {
                     let inflectionData = inflectionsData[j];
                     let inflection: IInflection = {
                         seqNum: i + j + 1,
                         inflectionId: inflectionData['inflectionId'],
-                        inflectionIndex: inflectionData['inflectionIndex'],
+                        inflectionType: inflectionData['inflectionType'],
                         accentType1: inflectionData['accentType1'],
                         accentType2: inflectionData['accentType2'],
-                        aspectPairs: inflectionData['aspectPairs'],
+                        aspectPair: inflectionData['aspectPair'],
                         altAspectPair: inflectionData['altAspectPair'],
                         commonDeviations: inflectionData['commonDeviations'],
                         fleetingVowel: inflectionData['fleetingVowel']
@@ -1019,7 +1024,7 @@
     }
 
     let { isOpen = $bindable(false), children } = $props();
-    let dialogRef;
+    let dialogRef: HTMLDialogElement | undefined = $state();
 
     // Automatically call native dialog methods when the isOpen state changes
     $effect(() => {
@@ -1043,7 +1048,7 @@
     <p>{@html modalText}</p>
 </Modal>
 
-{#snippet renderLongForms(inflection, table, showSubHeading)}
+{#snippet renderLongForms(inflection: IInflection, table: IAdjLongTable, showSubHeading: boolean)}
     {#if showSubHeading}
         <div class="section-subheading">Полные формы</div>
     {/if}
@@ -1107,7 +1112,7 @@
     </table>
 {/snippet}
 
-{#snippet renderShortForms(inflection, table)}
+{#snippet renderShortForms(inflection: IInflection  , table: IAdjShortTable)}
     <div class="section-subheading">Краткие формы</div>
     <table class="paradigm-table wide-forms">
         <colgroup>
@@ -1150,7 +1155,7 @@
     </table>
 {/snippet}
 
-{#snippet renderComparative(inflection)}
+{#snippet renderComparative(inflection: IInflection)}
     <div class="comparative-container">    <!-- make it a single line -->
         <div class="section-subheading-single-line">Сравн. степень:</div>
         {#if comparatives[inflection.inflectionId] && comparatives[inflection.inflectionId].form}
@@ -1295,14 +1300,14 @@
                     </div>
                     <div class="lex-row">
                         <div class="lex-col-left">Словоизм. индекс:</div>
-                        <div class="lex-col-right">{Number(inflection.inflectionIndex) === 0 ? '-' : inflection.inflectionIndex}</div>
+                        <div class="lex-col-right">{Number(inflection.inflectionType) === 0 ? '-' : inflection.inflectionType}</div>
                     </div>
                     <div class="lex-row">
                         <div class="lex-col-left">Схема ударения:</div>
                         <div class="lex-col-right">{inflection.accentType1?.trim() || '-'}</div>
                     </div>
-                    {#if inflection.aspectPairs && inflection.aspectPairs.length > 0}
-                        {#each inflection.aspectPairs as aspectPair, iAt (aspectPair+iAt)}
+                    {#if inflection.aspectPair && inflection.aspectPair.length > 0}
+                        {#each inflection.aspectPair as aspectPair, iAt (aspectPair+iAt)}
                             <div class="lex-row">
                                 <div class="lex-col-left">Видовая пара:</div>
                                 <div class="lex-col-right">{aspectPair}</div>
@@ -1609,7 +1614,7 @@
                                 </button>
                                 {#if showLongPresAct }
                                     <span class="slider" transition:slide>
-                                            <span transition:slide={{duration: 300}} />
+                                            <span transition:slide={{duration: 300}} ></span>
                                             {@render renderLongForms(inflection, partPresActLongTable, false)}
                                     </span>
                                 {/if}
@@ -1639,7 +1644,7 @@
                                 <span class="slider" transition:slide>
                                     {#if expandPresPass}
                                         {@render renderLongForms(inflection, partPresPassLongTable, false)}
-                                        {@render renderShortForms(inflection, partPresPassShortTable, false)}
+                                        {@render renderShortForms(inflection, partPresPassShortTable)}
                                     {/if}
                                 </span>
                             </div>
@@ -1763,9 +1768,6 @@
         padding-right: 25px;
     }
 
-    .lex-col-right {
-    }
-
     .inflection-container {
 /*        display: flex;  */
 /*        flex-direction: column;  */
@@ -1823,10 +1825,6 @@
         width: calc(100% - 30px);   /* leave room for margin-left */
         table-layout: fixed;
         margin-left: 30px;
-    }
-
-    .paradigm-table row {
-        padding: 20px;
     }
 
     .section-subheading, .section-subheading-single-line {
@@ -1915,7 +1913,7 @@
         text-align: left;
     }
 
-    comparative-difficult-form {
+    .comparative-difficult-form {
         width: 250px;
         padding-left: 10px;
         padding-right: 25px;

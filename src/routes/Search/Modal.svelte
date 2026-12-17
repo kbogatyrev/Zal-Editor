@@ -1,8 +1,8 @@
-<script>
+<script lang="ts">
     // Svelte 5 uses destructuring for component props
     let { isOpen = $bindable(false), children } = $props();
 
-    let dialogElement;
+    let dialogElement: HTMLDialogElement | undefined = $state();
 
     // Synchronize the boolean state with the native DOM element methods
     $effect(() => {

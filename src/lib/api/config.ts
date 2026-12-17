@@ -1,4 +1,6 @@
 
+import type { ILexemeDTO, IFormsResponseDTO } from '$lib/types';
+
 export function getApiBaseUrl(): string {
     const host = window.location.hostname;
 
@@ -12,7 +14,7 @@ export function getApiBaseUrl(): string {
     throw new Error(`Unknown host: ${host}`);
 }
 
-export async function fetchLexemes(word: string) {
+export async function fetchLexemes(word: string): Promise<ILexemeDTO[]> {
     const baseUrl = getApiBaseUrl();
     const response = await fetch(`${baseUrl}/query?word=${encodeURIComponent(word)}`);
 
@@ -23,7 +25,7 @@ export async function fetchLexemes(word: string) {
     return response.json();
 }
 
-export async function fetchForms(inflectionId: number) {
+export async function fetchForms(inflectionId: number): Promise<IFormsResponseDTO> {
     const baseUrl = getApiBaseUrl();
     const response = await fetch(`${baseUrl}/forms?inflection-id=${encodeURIComponent(inflectionId)}`);
 

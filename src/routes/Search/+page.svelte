@@ -946,7 +946,7 @@
                     let inflection: IInflection = {
                         seqNum: i + j + 1,
                         inflectionId: inflectionData['inflectionId'],
-                        inflectionType: inflectionData['inflectionType'],
+                        inflectionIndex: inflectionData['inflectionIndex'],
                         accentType1: inflectionData['accentType1'],
                         accentType2: inflectionData['accentType2'],
                         aspectPair: inflectionData['aspectPair'],
@@ -1300,7 +1300,7 @@
                     </div>
                     <div class="lex-row">
                         <div class="lex-col-left">Словоизм. индекс:</div>
-                        <div class="lex-col-right">{Number(inflection.inflectionType) === 0 ? '-' : inflection.inflectionType}</div>
+                        <div class="lex-col-right">{Number(inflection.inflectionIndex) === 0 ? '-' : inflection.inflectionIndex}</div>
                     </div>
                     <div class="lex-row">
                         <div class="lex-col-left">Схема ударения:</div>

@@ -2,7 +2,7 @@
 export interface IInflection {
     seqNum: number;
     inflectionId: number;
-    inflectionType: string;
+    inflectionIndex: string;
     accentType1: string;
     accentType2: string;
     aspectPair: string;
@@ -38,7 +38,7 @@ export interface ILexeme {
 
 export interface IInflectionDTO {
     inflectionId: number;
-    inflectionType: string;
+    inflectionIndex: string;
     accentType1: string;
     accentType2: string;
     aspectPair: string;
